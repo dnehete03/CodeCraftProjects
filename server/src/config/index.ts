@@ -22,11 +22,11 @@ const config = {
 };
 
 // Diagnostic log — shows which .env was loaded and what URI was resolved
-console.log("=================================");
-console.log(`✅ Loaded ENV File   : ${path.resolve(process.cwd(), "../.env")}`);
-console.log(`✅ Loaded Mongo URI  : ${config.mongoUri}`);
-const dbName = config.mongoUri.split("/").pop()?.split("?")[0];
-console.log(`✅ Loaded DB Name    : ${dbName}`);
-console.log("=================================");
+// console.log("=================================");
+// console.log(`✅ Loaded ENV File   : ${path.resolve(process.cwd(), "../.env")}`);
+// console.log(`✅ Loaded Mongo URI  : ${config.mongoUri}`);
+// const dbName = config.mongoUri.split("/").pop()?.split("?")[0];
+// console.log(`✅ Loaded DB Name    : ${dbName}`);
+// console.log("=================================");
 
 export default config;
