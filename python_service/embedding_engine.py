@@ -1,4 +1,5 @@
-import logging
+﻿import logging
+import os
 from typing import List
 from config import config
 
@@ -11,6 +12,10 @@ class EmbeddingEngine:
         self._load_model()
 
     def _load_model(self):
+        if os.getenv("DISABLE_LOCAL_EMBEDDINGS", "false").lower() == "true":
+            logger.info("Local SentenceTransformer disabled. Using fallback embeddings.")
+            return
+
         try:
             from sentence_transformers import SentenceTransformer
             logger.info(f"Loading SentenceTransformer model: {config.EMBEDDING_MODEL}")
@@ -31,7 +36,6 @@ class EmbeddingEngine:
             except Exception as e:
                 logger.error(f"Error encoding with SentenceTransformer: {str(e)}")
 
-        # Fallback deterministic pseudo-embedding vector of size 384 if model fails/loading omitted
         import math
         vec = [0.0] * 384
         for i, char in enumerate(text[:384]):
