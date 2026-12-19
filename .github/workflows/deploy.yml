@@ -1,0 +1,38 @@
+name: Production CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Backend Dependencies & Typecheck
+        run: |
+          cd server
+          npm ci
+          npm run build
+
+      - name: Install Frontend Dependencies & Typecheck
+        run: |
+          cd client
+          npm ci
+          npm run build
+
+      - name: Build Docker Images
+        run: |
+          docker build -t codecraft-backend -f Dockerfile.backend .
+          docker build -t codecraft-frontend -f Dockerfile.frontend .

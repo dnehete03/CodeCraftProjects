@@ -1,0 +1,109 @@
+version: '3.8'
+
+services:
+  # ── 1. NGINX Reverse Proxy & API Gateway ─────────────────────────────────────
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    container_name: codecraft_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+      - backend
+      - python_ai
+    restart: always
+    networks:
+      - codecraft_net
+
+  # ── 2. Frontend React Application ───────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: codecraft_frontend
+    expose:
+      - "80"
+    restart: always
+    networks:
+      - codecraft_net
+
+  # ── 3. Backend Express Node.js API ──────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: codecraft_backend
+    expose:
+      - "5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/codecraft_projects
+      - REDIS_URL=redis://redis:6379
+      - PYTHON_SERVICE_URL=http://python_ai:8000
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: always
+    networks:
+      - codecraft_net
+
+  # ── 4. Python FastAPI AI Service ────────────────────────────────────────────
+  python_ai:
+    build:
+      context: ./python_service
+      dockerfile: Dockerfile
+    container_name: codecraft_python_ai
+    expose:
+      - "8000"
+    environment:
+      - PORT=8000
+      - CHROMA_PERSIST_DIR=/app/chroma_db
+    volumes:
+      - chroma_data:/app/chroma_db
+    restart: always
+    networks:
+      - codecraft_net
+
+  # ── 5. MongoDB Database ──────────────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: codecraft_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+    networks:
+      - codecraft_net
+
+  # ── 6. Redis In-Memory Cache ────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: codecraft_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: always
+    networks:
+      - codecraft_net
+
+networks:
+  codecraft_net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  redis_data:
+  chroma_data:

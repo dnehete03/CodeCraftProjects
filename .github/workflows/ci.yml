@@ -1,0 +1,73 @@
+name: CodeCraft Continuous Integration (CI) Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend-test:
+    name: Backend Jest Tests & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install Dependencies
+        run: |
+          cd server
+          npm ci
+      - name: Type Check & Lint
+        run: |
+          cd server
+          npm run build
+      - name: Run Jest Tests
+        run: |
+          cd server
+          npm test
+
+  frontend-test:
+    name: Frontend Vitest Tests & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install Dependencies
+        run: |
+          cd client
+          npm ci
+      - name: Type Check & Build
+        run: |
+          cd client
+          npm run build
+      - name: Run Vitest Tests
+        run: |
+          cd client
+          npm test
+
+  python-test:
+    name: Python Microservice Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Dependencies
+        run: |
+          cd python_service
+          pip install -r requirements.txt
+          pip install pytest
+      - name: Run Pytest Suite
+        run: |
+          cd python_service
+          pytest
