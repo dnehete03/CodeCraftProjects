@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Activity, ShieldCheck, Database, Mail, HardDrive, RefreshCw } from 'lucide-react';
+import { API_URL } from '../../config';
 
 export default function StudentSystemStatus() {
   const [status, setStatus] = useState<'online' | 'offline' | 'maintenance'>('online');
@@ -9,7 +10,7 @@ export default function StudentSystemStatus() {
   const checkStatus = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/v1/health');
+      const res = await fetch(`${API_URL}/health`);
       if (!res.ok) {
         setStatus('offline');
         return;

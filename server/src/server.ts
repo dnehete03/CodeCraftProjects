@@ -50,27 +50,40 @@ const app = express();
 // Serve uploaded assets
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:5174",
-  "http://localhost:5175",
-  "http://localhost:3000",
-  "http://127.0.0.1:5173",
-  "http://127.0.0.1:5174",
-  "http://127.0.0.1:5175",
-  process.env.CLIENT_URL,
-].filter(Boolean) as string[];
+const normalizeOrigin = (url: string) => url.trim().replace(/\/+$/, "");
+
+const envOrigins = [
+  ...(process.env.CLIENT_URL || "").split(","),
+  ...(process.env.CORS_ORIGINS || "").split(","),
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:5175",
+    "http://localhost:3000",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+    "http://127.0.0.1:5175",
+    ...envOrigins,
+  ])
+);
 
 app.use(
   cors({
     origin(origin, callback) {
       if (!origin) return callback(null, true);
 
+      const normalizedOrigin = normalizeOrigin(origin);
+
       if (
         config.env === "development" ||
-        allowedOrigins.includes(origin) ||
-        origin.startsWith("http://localhost:") ||
-        origin.startsWith("http://127.0.0.1:")
+        allowedOrigins.includes(normalizedOrigin) ||
+        normalizedOrigin.startsWith("http://localhost:") ||
+        normalizedOrigin.startsWith("http://127.0.0.1:")
       ) {
         return callback(null, true);
       }

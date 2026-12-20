@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_URL as BASE_API_URL } from '../config';
 
-const API_URL = '/api/v1/admin/activity-logs';
+const API_URL = `${BASE_API_URL}/admin/activity-logs`;
 
 export const AdminActivityLogAPI = {
   getLogs: async (params: { page?: number; limit?: number; search?: string; status?: string; action?: string }) => {

@@ -12,6 +12,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import PageTransition from '../../components/layout/PageTransition';
+import { API_URL } from '../../config';
 
 export default function SystemStatusPage() {
   const [status, setStatus] = useState<'online' | 'offline' | 'degraded'>('online');
@@ -23,7 +24,7 @@ export default function SystemStatusPage() {
     setLoading(true);
     const start = Date.now();
     try {
-      const res = await fetch('/api/v1/health');
+      const res = await fetch(`${API_URL}/health`);
       const time = Date.now() - start;
       setLatency(time);
       if (res.ok) {

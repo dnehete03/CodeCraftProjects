@@ -20,17 +20,29 @@ const swaggerDocument = JSON.parse(
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-const allowedOrigins = [
-    "http://localhost:5173",
-    "http://localhost:5174",
-];
+const normalizeOrigin = (url: string) => url.trim().replace(/\/+$/, "");
+
+const envOrigins = [
+    ...(process.env.CLIENT_URL || "").split(","),
+    ...(process.env.CORS_ORIGINS || "").split(","),
+]
+    .map(normalizeOrigin)
+    .filter(Boolean);
+
+const allowedOrigins = Array.from(
+    new Set([
+        "http://localhost:5173",
+        "http://localhost:5174",
+        ...envOrigins,
+    ])
+);
 
 app.use(
     cors({
         origin: (origin, callback) => {
             if (!origin) return callback(null, true);
 
-            if (allowedOrigins.includes(origin)) {
+            if (allowedOrigins.includes(normalizeOrigin(origin))) {
                 return callback(null, true);
             }
 

@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_URL as BASE_API_URL } from '../config';
 
-const API_URL = '/api/v1/admin/settings';
+const API_URL = `${BASE_API_URL}/admin/settings`;
 
 export const AdminSettingsAPI = {
   getSettings: async () => {

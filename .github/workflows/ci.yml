@@ -38,20 +38,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - name: Install Dependencies
-        run: |
-          cd client
-          npm ci
+        run: npm ci
       - name: Type Check & Build
-        run: |
-          cd client
-          npm run build
+        run: npm run build --workspace=client
       - name: Run Vitest Tests
-        run: |
-          cd client
-          npm test
+        run: npm test --workspace=client
 
   python-test:
     name: Python Microservice Pytest

@@ -4,6 +4,7 @@ import { AdminProjectsAPI } from '../../api/adminProjects.api';
 import type { AdminProject } from '../../api/adminProjects.api';
 import { AiProjectModal } from './ai/AiProjectModal';
 import type { AICompletePackageResult } from '../../api/ai.api';
+import { API_URL } from '../../config';
 
 
 interface Category {
@@ -53,7 +54,7 @@ export const ProjectForm: React.FC<ProjectFormProps> = ({ project, onClose, onSu
 
   useEffect(() => {
     // Fetch categories for the dropdown
-    fetch('/api/v1/categories')
+    fetch(`${API_URL}/categories`)
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setCategories(data.data || []);

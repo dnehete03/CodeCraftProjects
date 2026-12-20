@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Code2, ShieldAlert, Activity } from 'lucide-react';
+import { API_URL } from '../../config';
 
 export default function AdminFooter() {
   const currentYear = new Date().getFullYear();
@@ -10,7 +11,7 @@ export default function AdminFooter() {
     let isMounted = true;
     const checkSystemHealth = async () => {
       try {
-        const res = await fetch('/api/v1/health');
+        const res = await fetch(`${API_URL}/health`);
         if (isMounted) {
           setIsOnline(res.ok);
         }
